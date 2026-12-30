@@ -44,6 +44,7 @@
   </script>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <!-- Floating Pill Navigation Header -->
   <header class="header">
     <a class="logo" href="#home" aria-label="Workspace Home">
@@ -58,6 +59,7 @@
       <a href="#features" data-nav="features">Features</a>
       <a href="#security" data-nav="security">Security</a>
       <a href="#install" data-nav="install">Install</a>
+      <span class="nav-dots" id="navDots" aria-hidden="true"></span>
     </nav>
     <a class="signin js-download-vsix" href="https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix">
       <i class="fa-solid fa-download" aria-hidden="true"></i>
@@ -85,6 +87,7 @@
 
   <!-- 100dvh Ambient Video Hero Stage -->
   <section class="hero-stage" id="home" aria-label="Hero">
+    <div class="scroll-sentinel" id="scrollSentinel" aria-hidden="true"></div>
     <div class="bg" aria-hidden="true">
       <video class="bg-video" id="heroVideo" autoplay muted loop playsinline>
         <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4" type="video/mp4">

@@ -13,12 +13,160 @@
     rolledBack: false
   };
 
-  /* 1. Reduced-Motion Guard & Ambient Video */
+  /* 1. Reduced-Motion Guard, Off-Screen Video Auto-Pause & Butter Smooth Scroller */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var heroVideo = document.getElementById('heroVideo');
+  var heroSection = document.getElementById('home');
   if (reduceMotion && heroVideo && typeof heroVideo.pause === 'function') {
     heroVideo.pause();
     heroVideo.removeAttribute('autoplay');
+  } else if (heroVideo && heroSection && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var p = heroVideo.play && heroVideo.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else if (typeof heroVideo.pause === 'function') {
+          heroVideo.pause();
+        }
+      });
+    }, { threshold: 0 }).observe(heroSection);
+  }
+
+  /* Frame-Rate-Independent Exponential-Decay Smooth Wheel & Anchor Scroller */
+  var scrollProgressEl = document.getElementById('scrollProgress');
+  var hasCssScrollTimeline = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: scroll()');
+
+  function syncProgressFallback() {
+    if (hasCssScrollTimeline || !scrollProgressEl) return;
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollProgressEl.style.setProperty('--scroll-p', String(Math.min(1, Math.max(0, window.scrollY / maxScroll))));
+  }
+
+  var smoothScrollTo = null;
+  if (!reduceMotion && finePointer) {
+    document.documentElement.classList.add('js-smooth-scroll');
+    var currentY = window.scrollY || 0;
+    var targetY = currentY;
+    var scrollRaf = 0;
+    var lastFrame = 0;
+
+    function maxScrollY() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function clampY(y) {
+      return Math.min(maxScrollY(), Math.max(0, y));
+    }
+
+    function canNestedScroll(node, deltaY) {
+      var el = node;
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el.nodeType === 1) {
+          var st = window.getComputedStyle(el);
+          var oy = st.overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+            if ((deltaY < 0 && el.scrollTop > 0) || (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) {
+              return true;
+            }
+          }
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function stepSmoothScroll(now) {
+      if (!lastFrame) lastFrame = now;
+      var dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      lastFrame = now;
+      var diff = targetY - currentY;
+      if (Math.abs(diff) < 0.35) {
+        currentY = targetY;
+        window.scrollTo(0, currentY);
+        syncProgressFallback();
+        scrollRaf = 0;
+        lastFrame = 0;
+        return;
+      }
+      currentY += diff * (1 - Math.exp(-11.5 * dt));
+      window.scrollTo(0, currentY);
+      syncProgressFallback();
+      scrollRaf = requestAnimationFrame(stepSmoothScroll);
+    }
+
+    function kickSmoothScroll() {
+      if (!scrollRaf) {
+        lastFrame = 0;
+        scrollRaf = requestAnimationFrame(stepSmoothScroll);
+      }
+    }
+
+    smoothScrollTo = function (destY) {
+      currentY = window.scrollY || 0;
+      targetY = clampY(destY);
+      kickSmoothScroll();
+    };
+
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.metaKey || document.body.classList.contains('menu-open')) return;
+      if (canNestedScroll(e.target, e.deltaY)) return;
+      e.preventDefault();
+      var mult = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight * 0.85 : 1;
+      var delta = e.deltaY * mult;
+      if (!scrollRaf) currentY = window.scrollY || 0;
+      targetY = clampY(targetY + delta);
+      kickSmoothScroll();
+    }, { passive: false });
+
+    window.addEventListener('scroll', function () {
+      if (!scrollRaf) {
+        currentY = window.scrollY || 0;
+        targetY = currentY;
+        syncProgressFallback();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+      targetY = clampY(targetY);
+      currentY = clampY(window.scrollY || 0);
+      syncProgressFallback();
+    }, { passive: true });
+  } else if (!hasCssScrollTimeline) {
+    window.addEventListener('scroll', syncProgressFallback, { passive: true });
+    syncProgressFallback();
+  }
+
+  /* Eased Anchor Link Navigation */
+  Array.prototype.slice.call(document.querySelectorAll('a[href^="#"]')).forEach(function (anchor) {
+    anchor.addEventListener('click', function (e) {
+      var href = anchor.getAttribute('href');
+      if (!href || href.length < 2) return;
+      var target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      var dest = href === '#home' ? 0 : Math.max(0, target.getBoundingClientRect().top + (window.scrollY || 0) - 84);
+      if (smoothScrollTo) {
+        smoothScrollTo(dest);
+      } else {
+        window.scrollTo({ top: dest, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', href);
+      }
+    });
+  });
+
+  /* Scrolled Header Elevation via Zero-Polling Sentinel */
+  var headerEl = document.querySelector('.header');
+  var scrollSentinel = document.getElementById('scrollSentinel');
+  if (headerEl && scrollSentinel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        headerEl.classList.toggle('is-scrolled', !entry.isIntersecting);
+      });
+    }, { threshold: 0 }).observe(scrollSentinel);
   }
 
   /* 2. Mobile Burger Menu (Template Logic + Focus Restoration) */
@@ -108,32 +256,83 @@
     triggerStats();
   }
 
-  /* 4. Scroll-Reveal & Active 3-Dot Navigation Sync */
+  /* 4. Staggered Scroll-Reveal, Layer Cleanup & Gliding 3-Dot Pill Nav */
+  ['.bento-grid', '.sec-grid', '.install-grid'].forEach(function (sel) {
+    var grid = document.querySelector(sel);
+    if (!grid) return;
+    Array.prototype.slice.call(grid.querySelectorAll('.reveal-on-scroll')).forEach(function (card, idx) {
+      card.style.setProperty('--stagger', String(idx));
+    });
+  });
+
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal-on-scroll'));
   if ('IntersectionObserver' in window && !reduceMotion) {
     var revealObs = new IntersectionObserver(function (entries, obs) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          obs.unobserve(entry.target);
+          var el = entry.target;
+          el.classList.add('in-view');
+          el.addEventListener('transitionend', function onEnd(ev) {
+            if (ev.target === el && ev.propertyName === 'transform') {
+              el.classList.add('settled');
+              el.removeEventListener('transitionend', onEnd);
+            }
+          });
+          obs.unobserve(el);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
     revealEls.forEach(function (el) { revealObs.observe(el); });
   } else {
-    revealEls.forEach(function (el) { el.classList.add('in-view'); });
+    revealEls.forEach(function (el) { el.classList.add('in-view', 'settled'); });
   }
 
+  /* Batched-Measurement Gliding 3-Dot Nav Indicator */
+  var desktopNav = document.querySelector('.nav');
+  var navDots = document.getElementById('navDots');
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var desktopNavLinks = desktopNav ? Array.prototype.slice.call(desktopNav.querySelectorAll('a[data-nav]')) : [];
+  var dotCenters = {};
+  var activeNavId = 'home';
+
+  function measureNavDots() {
+    if (!desktopNav || !navDots || desktopNavLinks.length === 0) return;
+    var nextCenters = {};
+    /* Batch all DOM reads before any writes */
+    desktopNavLinks.forEach(function (a) {
+      var key = a.getAttribute('data-nav');
+      if (key) nextCenters[key] = a.offsetLeft + a.offsetWidth / 2;
+    });
+    dotCenters = nextCenters;
+    if (typeof dotCenters[activeNavId] === 'number' && dotCenters[activeNavId] > 0) {
+      desktopNav.classList.add('has-sliding-dots');
+      navDots.style.setProperty('--dot-x', dotCenters[activeNavId].toFixed(1) + 'px');
+      navDots.classList.add('ready');
+    }
+  }
+
+  function setActiveNav(id) {
+    activeNavId = id;
+    navLinks.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-nav') === id);
+    });
+    if (navDots && typeof dotCenters[id] === 'number' && dotCenters[id] > 0) {
+      navDots.style.setProperty('--dot-x', dotCenters[id].toFixed(1) + 'px');
+    }
+  }
+
+  measureNavDots();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(measureNavDots);
+  }
+  window.addEventListener('resize', measureNavDots, { passive: true });
+
   var sectionIds = ['home', 'demo', 'features', 'security', 'install'];
   if ('IntersectionObserver' in window) {
     var navObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          var id = entry.target.id;
-          navLinks.forEach(function (a) {
-            a.classList.toggle('active', a.getAttribute('data-nav') === id);
-          });
+          setActiveNav(entry.target.id);
         }
       });
     }, { rootMargin: '-38% 0px -52% 0px', threshold: 0 });
@@ -141,6 +340,30 @@
       var sec = document.getElementById(id);
       if (sec) navObs.observe(sec);
     });
+  }
+
+  /* rAF-Gated Subtle Cursor Spotlight on Bento & Security Cards (Fine Pointer Only) */
+  if (finePointer && !reduceMotion) {
+    var spotRaf = 0;
+    var spotTarget = null;
+    var spotX = 0;
+    var spotY = 0;
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('.bento-card, .sec-card') : null;
+      if (!card) return;
+      spotTarget = card;
+      spotX = e.clientX;
+      spotY = e.clientY;
+      if (!spotRaf) {
+        spotRaf = requestAnimationFrame(function () {
+          spotRaf = 0;
+          if (!spotTarget) return;
+          var r = spotTarget.getBoundingClientRect();
+          spotTarget.style.setProperty('--mx', (spotX - r.left).toFixed(1) + 'px');
+          spotTarget.style.setProperty('--my', (spotY - r.top).toFixed(1) + 'px');
+        });
+      }
+    }, { passive: true });
   }
 
   /* 5. Interactive VS Code + Workspace Group Chat Live Demo */
@@ -240,8 +463,8 @@
       var chName = state.activeChan === 'backend' ? '#backend-squad' : state.activeChan === 'solo' ? '#solo' : '#general';
       demoPromptInput.placeholder = 'Message ' + chName + ' or @local-ai / @neon / /recap...';
     }
-    demoFeed.innerHTML = list.map(function (m) {
-      return '<div class="gc-msg' + (m.ai ? ' ai' : '') + '">'
+    demoFeed.innerHTML = list.map(function (m, idx) {
+      return '<div class="gc-msg' + (m.ai ? ' ai' : '') + '" style="--msg-idx:' + idx + '">'
         + '<div class="gc-msg-head">'
         + '<span class="gc-author ' + (m.color || '') + '">' + escHtml(m.author) + '</span>'
         + '<span class="gc-time">' + escHtml(m.time) + '</span>'
@@ -395,26 +618,38 @@
     return 'Invoke-WebRequest -Uri "' + state.vsixUrl + '" -OutFile "$env:TEMP\\workspace-gc.vsix"; code --install-extension "$env:TEMP\\workspace-gc.vsix" --force';
   }
 
-  function updateCliView() {
+  function updateCliView(animate) {
     if (!cliCode || !cliLabel) return;
-    cliCode.textContent = getCliCommand(state.activeOs);
-    cliLabel.textContent =
-      state.activeOs === 'unix'
-        ? 'macOS / Linux terminal installer (curl + VS Code CLI)'
-        : state.activeOs === 'source'
-          ? 'Clone, build & install from GitHub source'
-          : 'One-line PowerShell installer (downloads & installs latest .vsix)';
+    var applyText = function () {
+      cliCode.textContent = getCliCommand(state.activeOs);
+      cliLabel.textContent =
+        state.activeOs === 'unix'
+          ? 'macOS / Linux terminal installer (curl + VS Code CLI)'
+          : state.activeOs === 'source'
+            ? 'Clone, build & install from GitHub source'
+            : 'One-line PowerShell installer (downloads & installs latest .vsix)';
+    };
+    if (animate && !reduceMotion) {
+      cliCode.classList.add('cli-switching');
+      setTimeout(function () {
+        applyText();
+        cliCode.classList.remove('cli-switching');
+      }, 130);
+    } else {
+      applyText();
+    }
   }
 
   Array.prototype.slice.call(document.querySelectorAll('[data-os]')).forEach(function (tab) {
     tab.addEventListener('click', function () {
+      if (state.activeOs === tab.getAttribute('data-os')) return;
       state.activeOs = tab.getAttribute('data-os') || 'powershell';
       Array.prototype.slice.call(document.querySelectorAll('[data-os]')).forEach(function (t) {
         var active = t === tab;
         t.classList.toggle('active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      updateCliView();
+      updateCliView(true);
     });
   });
 
