@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace — Multiuser Coding &amp; AI Group Chats Inside VS Code</title>
+  <meta name="description" content="Real-time multiuser coding group chats directly inside VS Code with shared Local AI &amp; Antigravity AI models, Smart 3-Way File Merge, 1-Click Checkpoints, and Host-Offline Co-Host Failover.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://github.com/SniperScript/workspace-gc-vscode">
+
+  <!-- Open Graph & Twitter Social Cards -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Workspace — Multiuser Coding &amp; AI Group Chats Inside VS Code">
+  <meta property="og:description" content="Collaborate in real time inside VS Code with shared Local AI &amp; Antigravity LLMs, Smart 3-Way File Merge, AI Checkpoints, and automatic Co-Host Failover.">
+  <meta property="og:url" content="https://github.com/SniperScript/workspace-gc-vscode">
+  <meta property="og:image" content="https://raw.githubusercontent.com/SniperScript/workspace-gc-vscode/main/resources/icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Workspace — Multiuser Coding &amp; AI Group Chats Inside VS Code">
+  <meta name="twitter:description" content="Real-time group chats, shared Local AI &amp; Antigravity AI, 3-Way Merge, and Host-Offline Failover built natively for VS Code.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/SniperScript/workspace-gc-vscode/main/resources/icon.png">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Workspace — Group Chat for VS Code",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "softwareVersion": "1.0.2",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://github.com/SniperScript/workspace-gc-vscode",
+    "downloadUrl": "https://github.com/SniperScript/workspace-gc-vscode/releases/latest",
+    "description": "Multiuser coding group chats inside VS Code with shared Local AI & Antigravity AI models, Smart 3-Way File Merge, 1-Click AI Checkpoints, and Host-Offline Co-Host Failover."
+  }
+  </script>
+</head>
+<body>
+  <!-- Floating Pill Navigation Header -->
+  <header class="header">
+    <a class="logo" href="#home" aria-label="Workspace Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+        <path d="M13.2 2.6L19.4 6.1C20.3 6.6 20.9 7.6 20.9 8.7V15.3C20.9 16.4 20.3 17.4 19.4 17.9L13.2 21.4C12.4 21.85 11.6 21.85 10.8 21.4L4.6 17.9C3.7 17.4 3.1 16.4 3.1 15.3V8.7C3.1 7.6 3.7 6.6 4.6 6.1L10.8 2.6C11.6 2.15 12.4 2.15 13.2 2.6Z" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M12 6.2L13.75 10.25L17.8 12L13.75 13.75L12 17.8L10.25 13.75L6.2 12L10.25 10.25L12 6.2Z" fill="#000"/>
+      </svg>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#home" class="active" data-nav="home">Home</a>
+      <a href="#demo" data-nav="demo">Live Demo</a>
+      <a href="#features" data-nav="features">Features</a>
+      <a href="#security" data-nav="security">Security</a>
+      <a href="#install" data-nav="install">Install</a>
+    </nav>
+    <a class="signin js-download-vsix" href="https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix">
+      <i class="fa-solid fa-download" aria-hidden="true"></i>
+      <span class="js-version-cta">Get v1.0.2</span>
+    </a>
+    <button class="burger" id="burger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Mobile navigation" hidden>
+    <nav class="mlinks" aria-label="Mobile">
+      <a href="#home" class="active" data-nav="home">Home</a>
+      <a href="#demo" data-nav="demo">Live Demo</a>
+      <a href="#features" data-nav="features">Features</a>
+      <a href="#security" data-nav="security">Security</a>
+      <a href="#install" data-nav="install">Install</a>
+    </nav>
+    <a class="signin js-download-vsix" href="https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix">
+      <i class="fa-solid fa-download" aria-hidden="true"></i>
+      <span class="js-version-cta">Download v1.0.2</span>
+    </a>
+  </div>
+
+  <!-- 100dvh Ambient Video Hero Stage -->
+  <section class="hero-stage" id="home" aria-label="Hero">
+    <div class="bg" aria-hidden="true">
+      <video class="bg-video" id="heroVideo" autoplay muted loop playsinline>
+        <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="hero">
+      <div class="trust anim" style="--d:.05s">
+        <span class="av a1"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
+        <span class="av a2"><i class="fa-brands fa-google" aria-hidden="true"></i></span>
+        <span class="av a3"><i class="fa-solid fa-microchip" aria-hidden="true"></i></span>
+        <span class="pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="heroReleaseBadge">v1.0.2 · VS Code + Antigravity + Local AI</span>
+        </span>
+      </div>
+
+      <h1 class="headline">
+        <span>Multiuser Coding</span>
+        <span>Built Inside VS Code</span>
+      </h1>
+
+      <p class="sub anim" style="--d:.28s">
+        Real-time developer group chats, shared Local AI &amp; Antigravity AI models, Smart 3-Way File Merge, and Host-Offline Co-Host Failover — synced 1:1 with your editor theme.
+      </p>
+
+      <div class="cta-row anim" style="--d:.4s">
+        <a class="cta js-download-vsix" href="https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>Download Latest .vsix</span>
+        </a>
+        <a class="cta-sec" href="https://github.com/SniperScript/workspace-gc-vscode" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          <span>View on GitHub</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="stats" id="stats" aria-label="Platform performance metrics">
+      <div class="stat anim" style="--d:.5s">
+        <div class="ico" aria-hidden="true">&lt;</div>
+        <div class="val" data-t="5" data-s="ms" data-d="0">0ms</div>
+        <div class="lbl">Optimistic Chat Echo</div>
+      </div>
+      <div class="stat anim" style="--d:.58s">
+        <div class="ico" aria-hidden="true">%</div>
+        <div class="val" data-t="100" data-s="%" data-d="0">0%</div>
+        <div class="lbl">Host-Offline Continuity</div>
+      </div>
+      <div class="stat anim" style="--d:.66s">
+        <div class="ico" aria-hidden="true">*</div>
+        <div class="val" data-t="3" data-s="-Way" data-d="0">0-Way</div>
+        <div class="lbl">Smart Auto File Merge</div>
+      </div>
+      <div class="stat anim" style="--d:.74s">
+        <div class="ico" aria-hidden="true">#</div>
+        <div class="val" data-t="22" data-s="/22" data-d="0">0/22</div>
+        <div class="lbl">Cyberproof Test Suite</div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Section 1: Interactive VS Code + Workspace Group Chat Live Preview -->
+    <section class="section" id="demo" aria-labelledby="demoHeading">
+      <div class="sec-head reveal-on-scroll">
+        <div class="sec-kicker"><span class="k-dot" aria-hidden="true">*</span> Interactive IDE Preview</div>
+        <h2 class="sec-title" id="demoHeading">Lives Right Next To Your Code</h2>
+        <p class="sec-desc">
+          Switch between <strong>#general</strong>, <strong>#backend-squad</strong>, and private <strong>#solo</strong> tabs below, toggle collaborator Follow mode, or trigger an AI fix on a failing test run.
+        </p>
+      </div>
+
+      <div class="ide-shell reveal-on-scroll">
+        <div class="ide-titlebar">
+          <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="ide-tab-title">
+            <i class="fa-regular fa-file-code" aria-hidden="true"></i>
+            <span id="demoActiveFile">src/federation.ts</span>
+          </div>
+          <button type="button" class="ide-follow-pill" id="btnToggleFollow" aria-pressed="true">
+            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+            <span id="followStatusText">Following PeerBob</span>
+          </button>
+        </div>
+
+        <div class="ide-body">
+          <!-- Left: Simulated VS Code Editor with Collaborator Gutter Presence -->
+          <div class="ide-editor" aria-label="Editor code preview">
+            <div class="code-lines">
+              <div class="c-line"><span class="c-num">1</span><span><span class="tok-kw">import</span> { <span class="tok-ty">threeWayMergeText</span> } <span class="tok-kw">from</span> <span class="tok-str">'./mergeEngine'</span>;</span></div>
+              <div class="c-line"><span class="c-num">2</span><span><span class="tok-kw">import</span> { <span class="tok-ty">capturePreState</span>, <span class="tok-ty">rollbackCheckpoint</span> } <span class="tok-kw">from</span> <span class="tok-str">'./checkpoints'</span>;</span></div>
+              <div class="c-line peer-alice"><span class="c-num">3</span><span><span class="tok-kw">export async function</span> <span class="tok-fn">reconcileRoom</span>(roomKey: <span class="tok-ty">string</span>) {<span class="c-tag green">[HostAlice L3]</span></span></div>
+              <div class="c-line"><span class="c-num">4</span><span>  <span class="tok-cm">// Flush offline outbox + 3-way merge without losing local lines</span></span></div>
+              <div class="c-line"><span class="c-num">5</span><span>  <span class="tok-kw">const</span> outbox = store.<span class="tok-fn">getRemoteOutbox</span>(roomKey);</span></div>
+              <div class="c-line"><span class="c-num">6</span><span>  <span class="tok-kw">for</span> (<span class="tok-kw">const</span> item <span class="tok-kw">of</span> outbox) {</span></div>
+              <div class="c-line"><span class="c-num">7</span><span>    <span class="tok-kw">await</span> client.<span class="tok-fn">sendToPrimary</span>(item);</span></div>
+              <div class="c-line peer-bob"><span class="c-num">8</span><span>  }<span class="c-tag cyan">[PeerBob L8-10]</span></span></div>
+              <div class="c-line peer-bob"><span class="c-num">9</span><span>  <span class="tok-kw">const</span> merged = <span class="tok-fn">threeWayMergeText</span>(base, localDisk, teamRemote);</span></div>
+              <div class="c-line peer-bob"><span class="c-num">10</span><span>  <span class="tok-kw">return</span> merged.clean ? merged.mergedText : <span class="tok-fn">openConflictDiff</span>();</span></div>
+              <div class="c-line"><span class="c-num">11</span><span>}</span></div>
+            </div>
+
+            <div class="editor-footer-hint">
+              <span>Press <span class="kbd">Ctrl+Shift+G</span> to send selection &amp; diagnostics to chat</span>
+              <button type="button" class="mini-btn" id="btnSendSnippetDemo">Send L8-10 to Chat</button>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Workspace Group Chat Secondary Side Bar -->
+          <div class="ide-chat">
+            <div class="gc-topbar">
+              <div class="gc-room-title">
+                <span>#workspace-core</span>
+                <span class="gc-badge" id="demoConnBadge">Synced · 3/3 online</span>
+              </div>
+              <button type="button" class="mini-btn" id="btnDemoRecap">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recap
+              </button>
+            </div>
+
+            <div class="gc-chans" role="tablist" aria-label="Demo Group Chat channels">
+              <button type="button" role="tab" aria-selected="true" class="gc-chan-btn active" data-demo-chan="general">#general</button>
+              <button type="button" role="tab" aria-selected="false" class="gc-chan-btn" data-demo-chan="backend">#backend-squad</button>
+              <button type="button" role="tab" aria-selected="false" class="gc-chan-btn" data-demo-chan="solo">#solo (Private Local AI)</button>
+            </div>
+
+            <div class="gc-radar">
+              <span><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> <strong>PeerBob</strong> editing <code>src/federation.ts:8</code></span>
+              <span class="gc-time">Quota: 94% · Local AI Ready</span>
+            </div>
+
+            <div class="gc-feed" id="demoFeed" aria-live="polite"></div>
+
+            <form class="gc-composer" id="demoForm">
+              <label for="demoPromptInput" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Try sending a message or @local-ai prompt</label>
+              <input id="demoPromptInput" class="gc-input" type="text" placeholder="Message #general or @local-ai / @neon / /recap..." autocomplete="off">
+              <button type="submit" class="gc-send" aria-label="Send demo message">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 6-Card Bento Capabilities Grid -->
+    <section class="section" id="features" aria-labelledby="featuresHeading">
+      <div class="sec-head reveal-on-scroll">
+        <div class="sec-kicker"><span class="k-dot" aria-hidden="true">#</span> Built For Real Sprints</div>
+        <h2 class="sec-title" id="featuresHeading">Six Engines. One Side Bar.</h2>
+        <p class="sec-desc">
+          Every workflow your team normally juggles across Discord, Live Share, terminal pastes, and separate AI tabs — unified natively inside VS Code.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card wide-7 reveal-on-scroll">
+          <div>
+            <div class="bento-top">
+              <span class="bento-idx">01</span>
+              <span class="bento-tag">Shared Local AI + Antigravity</span>
+            </div>
+            <h3 style="margin-top:14px;">Share Your Local AI &amp; Coordinate Multi-Agent Swarms</h3>
+            <p style="margin-top:8px;">
+              Host a room and let teammates prompt your running Local AI models with real NDJSON streaming at zero token cost — while everyone keeps their own personal Antigravity (Neon, Carbon, Helium), Claude, or Gemini models with inline effort pickers and 1-hop <code>@model</code> delegation.
+            </p>
+          </div>
+          <ul class="chip-list">
+            <li>@local-ai</li>
+            <li>@neon / @carbon</li>
+            <li>Live Quota % Ring</li>
+            <li>Private #solo Local AI</li>
+          </ul>
+        </article>
+
+        <article class="bento-card wide-5 reveal-on-scroll">
+          <div>
+            <div class="bento-top">
+              <span class="bento-idx">02</span>
+              <span class="bento-tag">Always-On Resilience</span>
+            </div>
+            <h3 style="margin-top:14px;">Host-Offline Continuity &amp; Co-Host Failover</h3>
+            <p style="margin-top:8px;">
+              When the Host closes VS Code, online members deterministically elect an active Co-Host so live chat, AI models, and file sync keep running uninterrupted. Offline messages and file edits queue locally and auto-reconcile with zero duplicates via <code>clientMsgId</code>.
+            </p>
+          </div>
+          <ul class="chip-list">
+            <li>Auto Co-Host Election</li>
+            <li>.bak Crash Recovery</li>
+            <li>0ms Outbox Flush</li>
+          </ul>
+        </article>
+
+        <article class="bento-card reveal-on-scroll">
+          <div>
+            <div class="bento-top">
+              <span class="bento-idx">03</span>
+              <span class="bento-tag">Zero Lost Work</span>
+            </div>
+            <h3 style="margin-top:14px;">Smart 3-Way File Merge &amp; Conflict Guard</h3>
+            <p style="margin-top:8px;">
+              Two developers or AI models editing different regions of the same file merge automatically via line-level LCS diffing. True line clashes preserve your local disk copy untouched and open VS Code's native diff resolver.
+            </p>
+          </div>
+          <ul class="chip-list">
+            <li>diff3 / LCS Merge</li>
+            <li>Keep Mine / Accept Team</li>
+          </ul>
+        </article>
+
+        <article class="bento-card reveal-on-scroll">
+          <div>
+            <div class="bento-top">
+              <span class="bento-idx">04</span>
+              <span class="bento-tag">Undo Multi-File AI</span>
+            </div>
+            <h3 style="margin-top:14px;">1-Click AI Checkpoints &amp; Live Terminal Cards</h3>
+            <p style="margin-top:8px;">
+              Every AI edit captures a compact pre-state delta under <code>.workspace-checkpoints/</code> with 1-click <strong>View Diff</strong> and byte-for-byte <strong>Rollback</strong>. Stream shared <code>/run</code> test cards with 1-click <strong>Ask AI to Fix</strong> on non-zero exits.
+            </p>
+          </div>
+          <ul class="chip-list">
+            <li>/checkpoint</li>
+            <li>/run npm test</li>
+            <li>Ask AI to Fix</li>
+          </ul>
+        </article>
+
+        <article class="bento-card reveal-on-scroll">
+          <div>
+            <div class="bento-top">
+              <span class="bento-idx">05</span>
+              <span class="bento-tag">Live Editor Presence</span>
+            </div>
+            <h3 style="margin-top:14px;">Collaborator Gutter Cursors &amp; Follow Mode</h3>
+            <p style="margin-top:8px;">
+              See colored teammate line highlights directly in your editor gutter, click <strong>Follow</strong> to shadow a teammate across files, and press <code>Ctrl+Shift+G</code> or <code>Ctrl+Shift+E</code> to send code ranges + compiler errors with <strong>Jump / Diff / Apply</strong>.
+            </p>
+          </div>
+          <ul class="chip-list">
+            <li>6-Color Gutter Pills</li>
+            <li>Ctrl+Shift+G / E</li>
+            <li>1-Click Apply</li>
+          </ul>
+        </article>
+
+        <article class="bento-card wide-12 reveal-on-scroll" style="grid-column: span 12;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+            <div style="max-width:720px;">
+              <div class="bento-top" style="justify-content:flex-start;gap:12px;margin-bottom:10px;">
+                <span class="bento-idx">06</span>
+                <span class="bento-tag">WhatsApp-Style Communities + /recap</span>
+              </div>
+              <h3>Sub-Groups, Mission Board Tasks, Polls, Scheduled Prompts &amp; Instant <code>/recap</code></h3>
+              <p style="margin-top:6px;">
+                Spin up focused sub-channels, assign Shared Mission Board tasks to humans or AI agents, lock display names with Admin controls, and run <code>/recap</code> (or <code>/recap ai</code>) anytime to digest missed messages, touched files, and task transitions without spamming the room.
+              </p>
+            </div>
+            <ul class="chip-list">
+              <li>#sub-groups</li>
+              <li>Mission Board</li>
+              <li>/recap ai</li>
+              <li>1:1 VS Code Theme Sync</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Cyberproof Security & Architecture -->
+    <section class="section" id="security" aria-labelledby="securityHeading">
+      <div class="sec-head reveal-on-scroll">
+        <div class="sec-kicker"><span class="k-dot" aria-hidden="true">%</span> Cyberproof By Default</div>
+        <h2 class="sec-title" id="securityHeading">Zero Cloud Middleman. Zero Spoofing.</h2>
+        <p class="sec-desc">
+          Your source code and personal API keys stay strictly on your team's machines — protected by cryptographic capability tokens and symlink-proof filesystem jails.
+        </p>
+      </div>
+
+      <div class="sec-grid">
+        <article class="sec-card reveal-on-scroll">
+          <div class="sec-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></div>
+          <h3>256-Bit Capability Invites</h3>
+          <p>
+            Rooms use 32-byte random <code>wsvs1:...</code> secrets validated with <code>crypto.timingSafeEqual</code>. Rotate invites or kick a member in 1 click to revoke access instantaneously.
+          </p>
+        </article>
+
+        <article class="sec-card reveal-on-scroll">
+          <div class="sec-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Room-Scoped HMAC Tokens</h3>
+          <p>
+            Every session binds <code>(roomId, userId, secretVersion)</code> via HMAC-SHA256. A token from Room A receives strict HTTP 403 on Room B, and message authorship can never be forged.
+          </p>
+        </article>
+
+        <article class="sec-card reveal-on-scroll">
+          <div class="sec-icon" aria-hidden="true"><i class="fa-solid fa-folder-tree"></i></div>
+          <h3>Symlink-Proof Workspace Jail</h3>
+          <p>
+            All file sync and AI tools resolve paths through canonical <code>fs.realpathSync</code> containment and automatically block sensitive files (<code>.env</code>, <code>id_rsa</code>, <code>.pem</code>, credentials).
+          </p>
+        </article>
+
+        <article class="sec-card reveal-on-scroll">
+          <div class="sec-icon" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></div>
+          <h3>Verified Tunnels &amp; Auto-Updater</h3>
+          <p>
+            1-click <strong>Go Live</strong> verifies public HTTPS tunnels across Cloudflared, Serveo, and Localhost.run, while the built-in GitHub auto-updater keeps every teammate on the latest <code>.vsix</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: 1-Minute Quickstart & Live GitHub Release Downloader -->
+    <section class="section" id="install" aria-labelledby="installHeading">
+      <div class="sec-head reveal-on-scroll">
+        <div class="sec-kicker"><span class="k-dot" aria-hidden="true">&lt;</span> Ready In 60 Seconds</div>
+        <h2 class="sec-title" id="installHeading">Install Once. Auto-Updates Forever.</h2>
+        <p class="sec-desc">
+          Download the packaged <code>.vsix</code> directly or paste a single command for your OS — future releases install automatically inside VS Code.
+        </p>
+      </div>
+
+      <div class="install-grid">
+        <div class="install-box reveal-on-scroll">
+          <div>
+            <div class="tab-row" role="tablist" aria-label="Installation method">
+              <button type="button" role="tab" aria-selected="true" class="os-tab active" data-os="powershell">Windows PowerShell</button>
+              <button type="button" role="tab" aria-selected="false" class="os-tab" data-os="unix">macOS / Linux</button>
+              <button type="button" role="tab" aria-selected="false" class="os-tab" data-os="source">From Source</button>
+            </div>
+
+            <div class="cli-card" style="margin-top:16px;">
+              <div class="cli-head">
+                <span id="cliLabel">One-line PowerShell installer (downloads &amp; installs latest .vsix)</span>
+                <button type="button" class="copy-btn" id="btnCopyCli">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                  <span id="copyBtnText">Copy Command</span>
+                </button>
+              </div>
+              <pre id="cliCode">Invoke-WebRequest -Uri "https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix" -OutFile "$env:TEMP\workspace-gc.vsix"; code --install-extension "$env:TEMP\workspace-gc.vsix" --force</pre>
+            </div>
+          </div>
+
+          <ol class="steps-inline">
+            <li>
+              <strong>01 · Install .vsix</strong>
+              Run the command above or install via VS Code Extensions &rarr; <em>Install from VSIX</em>.
+            </li>
+            <li>
+              <strong>02 · Create or Join</strong>
+              Open the Workspace icon in the Secondary Side Bar, create a room, and click <em>Go Live</em>.
+            </li>
+            <li>
+              <strong>03 · Share wsvs1:...</strong>
+              Send the encrypted invite token to teammates and code together with <code>@neon</code> or <code>@local-ai</code>.
+            </li>
+          </ol>
+        </div>
+
+        <aside class="release-box reveal-on-scroll" aria-label="Latest GitHub Release">
+          <div>
+            <div class="bento-top">
+              <span class="bento-tag"><span class="live-dot" style="display:inline-block;margin-right:6px;" aria-hidden="true"></span>Latest GitHub Release</span>
+              <span class="gc-time" id="relSize">692 KB .vsix</span>
+            </div>
+            <div class="rel-version" id="relTag" style="margin-top:14px;">v1.0.2</div>
+            <div class="rel-meta" id="relTitle">Workspace v1.0.2 — Shared Local AI Streaming, 3-Way Merge &amp; Checkpoints</div>
+
+            <ul class="rel-notes" id="relNotes" style="margin-top:16px;">
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>NDJSON streaming &amp; automatic HTTP 400 fallback for shared Local AI models</span></li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Smart 3-Way File Merge &amp; non-destructive Conflict Guard</span></li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>1-Click AI Checkpoints, Follow Teammate mode, <code>/recap</code> &amp; live <code>/run</code> terminal cards</span></li>
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Host-Offline Continuity with automatic Co-Host Failover</span></li>
+            </ul>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="cta js-download-vsix" style="justify-content:center;width:100%;" href="https://github.com/SniperScript/workspace-gc-vscode/releases/download/v1.0.2/workspace-gc-1.0.2.vsix">
+              <i class="fa-solid fa-download" aria-hidden="true"></i>
+              <span id="relDownloadLabel">Download workspace-gc-1.0.2.vsix</span>
+            </a>
+            <a class="cta-sec" style="justify-content:center;width:100%;" id="relPageLink" href="https://github.com/SniperScript/workspace-gc-vscode/releases/latest" target="_blank" rel="noopener noreferrer">
+              <span>All Releases &amp; Changelog</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-brand">
+      <img src="favicon.svg" alt="" width="24" height="24" style="border-radius:50%;">
+      <span>Workspace for VS Code</span>
+      <span style="color:var(--muted);font-weight:400;">· MIT License</span>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#home">Home</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="https://github.com/SniperScript/workspace-gc-vscode" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/SniperScript/workspace-gc-vscode/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+    </nav>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

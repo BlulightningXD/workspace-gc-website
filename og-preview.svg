@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#27272f"/>
+      <stop offset="55%" stop-color="#09090c"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <circle cx="600" cy="145" r="42" fill="#ffffff"/>
+  <g transform="translate(569, 114) scale(2.58)">
+    <path d="M13.2 2.6L19.4 6.1C20.3 6.6 20.9 7.6 20.9 8.7V15.3C20.9 16.4 20.3 17.4 19.4 17.9L13.2 21.4C12.4 21.85 11.6 21.85 10.8 21.4L4.6 17.9C3.7 17.4 3.1 16.4 3.1 15.3V8.7C3.1 7.6 3.7 6.6 4.6 6.1L10.8 2.6C11.6 2.15 12.4 2.15 13.2 2.6Z" fill="none" stroke="#000000" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M12 6.2L13.75 10.25L17.8 12L13.75 13.75L12 17.8L10.25 13.75L6.2 12L10.25 10.25L12 6.2Z" fill="#000000"/>
+  </g>
+  <rect x="430" y="218" width="340" height="36" rx="18" fill="#28282a" stroke="rgba(255,255,255,0.35)"/>
+  <text x="600" y="242" fill="#d4d4d8" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="500" text-anchor="middle">Workspace for VS Code · Open Source</text>
+  <text x="600" y="338" fill="#ffffff" font-family="monospace" font-size="66" font-weight="700" text-anchor="middle" letter-spacing="-2">Multiuser Coding</text>
+  <text x="600" y="414" fill="#ffffff" font-family="monospace" font-size="66" font-weight="700" text-anchor="middle" letter-spacing="-2">Built Inside VS Code</text>
+  <text x="600" y="478" fill="#a1a1aa" font-family="Inter, Segoe UI, sans-serif" font-size="23" text-anchor="middle">Group Chats · Shared Local AI &amp; Antigravity · 3-Way Merge · Co-Host Failover</text>
+</svg>
